@@ -1,2 +1,185 @@
-# Jean-Substrate-antenna
-This project is the design and simulation of a compact, flexible microstrip patch antenna on a jeans (denim) textile substrate for Wireless Body Area Network (WBAN) applications in the 2.45 GHz ISM band. It is modelled in CST Studio Suite, and the base design is from Progress In Electromagnetics Research M, Vol. 122, 2023.
+# Flexible Jeans-Substrate Microstrip Patch Antenna for WBAN (2.45 GHz)
+
+CST Studio Suite model and simulation study of a compact, flexible microstrip patch antenna on a jeans (denim) textile substrate, for on-body Wireless Body Area Network (WBAN) applications in the 2.45 GHz ISM band.
+
+> **Attribution.** The antenna design is from:
+> S. Mulkalla, A. Fakirde, and P. D. Peshwe, "Flexible Microstrip Patch Antenna Design on Jeans Substrate Radiating at 2.45 GHz for WBAN Application," *Progress In Electromagnetics Research M*, Vol. 122, pp. 1-9, 2023. doi:10.2528/PIERM23072903
+>
+> This repository is an independent reproduction and analysis in CST. It is **not** the authors' original work, and the paper's PDF is not included here. Some geometry (SRR ring width, spacing and gap, and several feature positions) is not given in the paper, so it was estimated from the figures and tuned.
+
+---
+
+## Table of contents
+
+1. [Overview](#overview)
+2. [Antenna specification](#antenna-specification)
+3. [Repository structure](#repository-structure)
+4. [How to access the files](#how-to-access-the-files)
+5. [How to open and run the CST model](#how-to-open-and-run-the-cst-model)
+6. [Design iterations](#design-iterations)
+7. [Results](#results)
+8. [Differences from the paper](#differences-from-the-paper)
+9. [Parameter log](#parameter-log)
+10. [Tools and requirements](#tools-and-requirements)
+11. [Author and acknowledgements](#author-and-acknowledgements)
+12. [License](#license)
+
+---
+
+## Overview
+
+Rigid antennas are uncomfortable to wear, so flexible textile antennas are attractive for WBANs (healthcare, sports, entertainment). This project builds the antenna in five iterations. Each iteration adds slots, a defected ground structure (DGS) or split-ring resonators (SRRs) to move the resonance toward 2.45 GHz and improve matching and gain.
+
+The project covers:
+
+- Building the geometry iteration by iteration in CST
+- Validating each iteration against the paper's stated resonance frequencies
+- Estimating and tuning the dimensions the paper does not give
+- Analysing S11, bandwidth, gain, directivity, efficiency, radiation patterns and surface current
+- SAR on a three-layer tissue phantom and bending analysis (see [Results](#results) for what is completed)
+
+## Antenna specification
+
+| Item | Value |
+|---|---|
+| Substrate | Jeans (denim), er = 1.67, tan d = 0.025, h = 0.5 mm |
+| Conductor | Copper, t = 0.05 mm |
+| Overall size | 36 x 55 x 0.6 mm (about 0.29 l0 x 0.45 l0 x 0.005 l0) |
+| Free-space wavelength | l0 = c/f = 122.4 mm at 2.45 GHz |
+| Feed | 50 ohm microstrip line (Wf = 2.5 mm, Lf = 12 mm) |
+| Patch | Wp = 30 mm, Lp = 30.25 mm, with a circular slot (R = 8 mm), corner notches, a horizontal slot and two small slots beside the feed |
+| Ground | Defected ground structure with slots and split-ring resonators |
+| Target band | 2.45 GHz (ISM) |
+
+Full parameter list: Table 1 of the paper, also in the CST Parameter List of the model.
+
+## Repository structure
+
+Adjust this to match what you actually upload.
+
+```
+.
+├── README.md
+├── cst/
+│   ├── iteration0.cst
+│   ├── iteration1.cst
+│   ├── iteration2.cst
+│   ├── iteration3.cst
+│   └── iteration4_final.cst
+├── results/
+│   ├── s11_exports/          # ASCII exports of S11 from each iteration
+│   ├── farfield/             # gain, directivity, efficiency, patterns
+│   ├── sar/
+│   └── bending/
+├── figures/                  # screenshots used in the report/presentation
+├── docs/
+│   ├── report.pdf
+│   └── presentation.pptx
+└── wavelength_calculator.xlsx
+```
+
+## How to access the files
+
+### Option 1: Clone with Git
+
+```bash
+git clone https://github.com/<your-username>/<your-repo-name>.git
+cd <your-repo-name>
+```
+
+### Option 2: Download as a ZIP
+
+On the repository page, click the green **Code** button, then **Download ZIP**, and extract it.
+
+### Option 3: Download a single file
+
+Open the file on GitHub, then click **Download raw file** (the download icon at the top right of the file view). This works for the spreadsheet, PDFs and exports.
+
+### Large CST files (Git LFS)
+
+CST project files (`.cst`) and their result folders can be very large, and GitHub rejects files over 100 MB. Two ways to handle it:
+
+1. **Git LFS** (recommended for the `.cst` files):
+
+   ```bash
+   git lfs install
+   git lfs track "*.cst"
+   git add .gitattributes
+   ```
+
+   After cloning a repository that uses LFS, run `git lfs pull` to fetch the actual files.
+
+2. **Upload only the model, not the results.** CST stores results in a folder next to the `.cst` file. These can be deleted before uploading and regenerated by re-running the simulation. Share exported S11 data and screenshots instead.
+
+If the `.cst` files are not in the repository, check the **Releases** page or the link in the section below.
+
+> Add your own link here if the models are hosted elsewhere (Google Drive, OneDrive): `<paste link>`
+
+## How to open and run the CST model
+
+1. Install **CST Studio Suite** (a student or institutional licence is typically needed). The model was built in version: `<add your CST version>`. Opening it in an older version may fail.
+2. Open `cst/iteration4_final.cst` (File -> Open).
+3. Check the **Parameter List** (Modeling tab) to see the editable dimensions.
+4. Confirm the solver settings: Time Domain Solver, frequency range 1 to 5 GHz, accuracy about -50 dB, open (add space) boundaries.
+5. Click **Start Simulation** (Simulation tab -> Start Simulation).
+6. View results in the Navigation Tree: **1D Results -> S-Parameters -> S1,1** and **2D/3D Results -> Farfield**.
+
+To reproduce the iteration study, open `iteration0.cst` through `iteration3.cst` in turn and compare each S11 with Figure 3 of the paper.
+
+## Design iterations
+
+| Iteration | Change | Paper's reported behaviour |
+|---|---|---|
+| 0 | Plain rectangular patch, full ground | Resonance about 3.73 GHz, gain 0.377 dBi |
+| 1 | Circular slot and two rectangular slots on the patch | About 2.48 GHz, S11 not below -10 dB, negative gain |
+| 2 | Copper added in the top slots, rectangular slot in the ground | About 2.04 GHz, S11 below -10 dB |
+| 3 | Split-ring resonators added to the ground | About 2.66 GHz, gain 3.66 dBi |
+| 4 | Horizontal slot, two small slots beside the feed, extra copper in the ground | 2.45 GHz, S11 about -41 dB, gain 3.6 dBi, directivity 4.7 dBi, efficiency 77.7% |
+
+## Results
+
+Values marked "approx." were read from the S11 plot and should be confirmed with CST markers before being quoted. Replace the `TBD` entries with measured values from your simulation.
+
+| Quantity | This work | Paper |
+|---|---|---|
+| Iteration 0 resonance | about 3.70 GHz (approx.) | about 3.73 GHz |
+| Final design, broad dip | about 1.93 GHz, about -22.7 dB (approx.) | about 1.87 GHz, about -27 dB (approx., from Fig. 3) |
+| Final design, sharp notch | about 2.46 GHz, about -20 dB (approx.) | 2.45 GHz, about -41 dB |
+| Gain at 2.45 GHz | TBD | 3.6 dBi |
+| Directivity | TBD | 4.7 dBi |
+| Radiation efficiency | TBD | 77.7% |
+| SAR (1 g, input power: TBD) | TBD | 0.114 W/kg |
+| Bending (Rx, Ry = 20, 40, 80 mm) | TBD | Table 3 of the paper |
+
+Figures: see the `figures/` folder.
+
+## Differences from the paper
+
+- The paper does not give the SRR ring width, ring spacing or gap, nor several feature positions. These were estimated from the figures and tuned.
+- The sharp notch is very narrow, so its depth depends on mesh, solver accuracy and frequency resolution.
+- Real jeans fabric varies in permittivity and loss tangent, and the paper's values are literature-based.
+- Extra resonances appear near 4.1 and 4.7 GHz in the tuned model. They are outside the operating band and are not reported in the paper.
+- The paper's "measured SAR" in its Figure 12 is a CST simulation. The input power is not stated there, so SAR here is quoted for a stated input power.
+
+## Parameter log
+
+Record every parameter you changed from the starting values, with the effect on S11. This documents your own tuning contribution.
+
+| Parameter | Original value | Final value | Effect |
+|---|---|---|---|
+| `<name>` | `<value>` | `<value>` | `<observation>` |
+
+## Tools and requirements
+
+- CST Studio Suite (version: `<add>`)
+- Microsoft Excel or LibreOffice, for `wavelength_calculator.xlsx`
+
+## Author and acknowledgements
+
+- **Author:** `<your name>`, `<department, college>`
+- **Supervisor:** `<professor's name>`
+- Base design: Mulkalla, Fakirde and Peshwe (PIER M, 2023)
+
+## License
+
+Add a license of your choice (for example MIT for the files you created). The base design and the paper belong to their original authors and are not covered by this license.
